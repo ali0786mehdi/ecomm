@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Order Confirmed – SOLE Premium Footwear</title>
-  <meta name="description" content="Your SOLE order has been confirmed. Thank you for shopping with us!" />
+  <title>Demo Order Summary – SOLE Premium Footwear</title>
+  <meta name="description" content="Preview your sample order from the SOLE storefront demo." />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
@@ -435,10 +435,10 @@
       </svg>
     </div>
 
-    <h1 class="success-hero__heading">Order Confirmed! &#x1F389;</h1>
+    <h1 class="success-hero__heading">Demo Order Summary! &#x1F389;</h1>
     <p class="success-hero__sub" id="heroThankYou">Thank you!</p>
     <p class="success-hero__order-num" id="heroOrderNum">#SOLE-000000</p>
-    <p class="success-hero__email-note" id="heroEmailNote">A confirmation has been sent to your email.</p>
+    <p class="success-hero__email-note" id="heroEmailNote">Demo only. No payment was taken or email sent.</p>
   </section>
 
   <!-- ======== ORDER DETAILS CARD ======== -->
@@ -504,7 +504,7 @@
           <i class="fas fa-truck"></i>
         </div>
         <h3>Track Your Order</h3>
-        <p>You&#8217;ll receive tracking details via SMS &amp; email within 24 hours of dispatch.</p>
+        <p>Shipping times are examples for this demo.</p>
       </div>
 
       <div class="next-step-card" id="nextCard2">
@@ -626,21 +626,19 @@
       'use strict';
 
       /* ----------------------------------------------------------
-         1. Load order from localStorage; redirect if missing
+         1. Load demo order from sessionStorage; redirect if missing
          ---------------------------------------------------------- */
       var ORDER_KEY = 'sole_last_order';
-      var CART_KEY  = 'sole_cart';
+
 
       var orderData = null;
-      try { orderData = JSON.parse(localStorage.getItem(ORDER_KEY)); } catch (e) {}
+      try { orderData = JSON.parse(sessionStorage.getItem(ORDER_KEY)); } catch (e) {}
 
       if (!orderData) {
         window.location.replace('index.html');
         return;
       }
 
-      // Clear cart – order has been placed
-      localStorage.removeItem(CART_KEY);
 
       /* ----------------------------------------------------------
          2. Helpers
@@ -664,14 +662,9 @@
          3. Hero section
          ---------------------------------------------------------- */
       var orderNum  = orderData.orderNumber || genOrderNum();
-      var firstName = (orderData.customerName || 'Customer').split(' ')[0];
-      var email     = orderData.email || '';
-
-      el('heroThankYou').textContent  = 'Thank you, ' + firstName + '!';
-      el('heroOrderNum').textContent  = '#SOLE-' + orderNum;
-      el('heroEmailNote').textContent = email
-        ? 'A confirmation has been sent to ' + email
-        : 'A confirmation has been sent to your email.';
+      var firstName = orderData.address?.firstName || 'Customer';
+      el('heroThankYou').textContent = 'Thank you, ' + firstName + '!';
+      el('heroOrderNum').textContent = '#' + orderNum;
 
       /* ----------------------------------------------------------
          4. Order items list
@@ -684,14 +677,14 @@
         li.className = 'order-item-row';
         var imgSrc = item.image ||
           'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&q=60';
-        li.innerHTML =
-          '<img class="order-item-img" src="' + imgSrc + '" alt="' + item.name + '" loading="lazy" />' +
-          '<div class="order-item-info">' +
-            '<p class="order-item-name">' + item.name + '</p>' +
-            '<p class="order-item-meta">Size: ' + (item.size || '\u2014') +
-            ' &nbsp;&middot;&nbsp; Qty: ' + (item.qty || 1) + '</p>' +
-          '</div>' +
-          '<span class="order-item-price">' + fmt((item.price || 0) * (item.qty || 1)) + '</span>';
+        li.innerHTML = '<img class="order-item-img" loading="lazy" />' +
+          '<div class="order-item-info"><p class="order-item-name"></p>' +
+          '<p class="order-item-meta"></p></div><span class="order-item-price"></span>';
+        li.querySelector('img').src = imgSrc;
+        li.querySelector('img').alt = item.name;
+        li.querySelector('.order-item-name').textContent = item.name;
+        li.querySelector('.order-item-meta').textContent = 'Size: ' + item.size + ' · Qty: ' + item.qty;
+        li.querySelector('.order-item-price').textContent = fmt(item.price * item.qty);
         listEl.appendChild(li);
       });
 
@@ -725,23 +718,20 @@
          6. Address, Payment, Delivery estimate
          ---------------------------------------------------------- */
       var addr = orderData.address || {};
-      var addrParts = [addr.line1, addr.line2, addr.city, addr.state,
-        addr.pin ? 'PIN ' + addr.pin : ''].filter(Boolean);
-      el('metaAddress').innerHTML = addrParts.length
-        ? addrParts.join('<br />')
-        : 'Address not provided';
+      var addrParts = [addr.address1, addr.address2, addr.city, addr.state, addr.pinCode].filter(Boolean);
+      el('metaAddress').textContent = addrParts.join(', ') || 'Address not provided';
 
       var paymentMap = {
         card:    '\uD83D\uDCB3 Credit / Debit Card',
         upi:     '\uD83D\uDCF1 UPI',
         cod:     '\uD83D\uDCB5 Cash on Delivery',
-        netbank: '\uD83C\uDFE6 Net Banking',
+        netbanking: '\uD83C\uDFE6 Net Banking',
         wallet:  '\uD83D\uDC5D Wallet'
       };
       var payMethod = orderData.paymentMethod || 'card';
       el('metaPayment').textContent = paymentMap[payMethod] || payMethod;
 
-      var isExpress = orderData.express === true;
+      var isExpress = orderData.deliveryMethod === 'express';
       el('deliveryText').textContent = isExpress
         ? '1\u20132 Business Days'
         : '3\u20135 Business Days';

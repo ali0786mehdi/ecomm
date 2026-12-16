@@ -666,7 +666,7 @@
       <a href="index.html" class="checkout-header__logo">SOLE</a>
       <div class="checkout-header__secure">
         <span>🔒</span>
-        <span>Secure Checkout</span>
+        <span>Demo checkout</span>
       </div>
     </div>
   </header>
@@ -711,6 +711,7 @@
           <!-- Section 1: Contact Information -->
           <div class="checkout-section">
             <h2>Contact Information</h2>
+            <p role="note">Practice checkout. Use sample details only. No payment, order or email will be sent.</p>
             <div class="form-row">
               <div class="form-group">
                 <label for="email">Email Address</label>
@@ -1005,14 +1006,14 @@
 
           <!-- Place Order -->
           <button type="button" class="btn-place-order" id="placeOrderBtn">
-            Place Order →
+            Preview demo order →
           </button>
 
           <!-- Trust Badges -->
           <div class="trust-badges">
             <div class="trust-badge">
               <div class="trust-badge__icon">🔒</div>
-              <div class="trust-badge__text">Secure<br>SSL</div>
+              <div class="trust-badge__text">Demo<br>only</div>
             </div>
             <div class="trust-badge">
               <div class="trust-badge__icon">↩️</div>
@@ -1063,8 +1064,7 @@
     ────────────────────────────────────────── */
     function loadCart() {
       try {
-        const raw = localStorage.getItem(CART_KEY);
-        cart = raw ? JSON.parse(raw) : [];
+        cart = window.SOLE.readCart();
       } catch (e) {
         cart = [];
       }
@@ -1378,7 +1378,13 @@
       var order = {
         orderNumber:   orderNumber,
         timestamp:     new Date().toISOString(),
-        items:         cart,
+        items: cart.map(function (item) {
+          var product = getProductById(item.id);
+          return Object.assign({}, item, {
+            name: product.name, image: product.image, price: product.salePrice || product.price
+          });
+        }),
+        coupon: couponApplied ? COUPON_CODE : '',
         subtotal:      subtotal,
         shipping:      shippingCost,
         discount:      discountAmt,
@@ -1391,16 +1397,18 @@
           city:        document.getElementById('city').value.trim(),
           state:       document.getElementById('state').value,
           pinCode:     document.getElementById('pinCode').value.trim(),
-          phone:       document.getElementById('phone').value.trim(),
-          email:       document.getElementById('email').value.trim(),
         },
         paymentMethod: currentPayment,
         deliveryMethod: currentDelivery,
       };
 
       try {
-        localStorage.setItem(ORDER_KEY, JSON.stringify(order));
-      } catch (e) { /* storage full, proceed anyway */ }
+        sessionStorage.setItem(ORDER_KEY, JSON.stringify(order));
+        localStorage.removeItem(CART_KEY);
+      } catch (e) {
+        document.getElementById('placeOrderBtn').textContent = 'Enable browser storage and try again';
+        return;
+      }
 
       window.location.href = 'order-success.html';
     }

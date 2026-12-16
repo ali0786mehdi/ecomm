@@ -74,7 +74,20 @@
   }
 
   // ---- CART STATE ----
-  let cart = JSON.parse(localStorage.getItem('sole_cart') || '[]');
+  function readCart() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('sole_cart') || '[]');
+      if (!Array.isArray(saved)) return [];
+      return saved.filter(item => {
+        const product = item && PRODUCTS.find(p => p.id === item.id);
+        return product && product.sizes.includes(Number(item.size)) &&
+          Number.isSafeInteger(item.qty) && item.qty > 0;
+      }).map(({id, size, qty}) => ({id, size: Number(size), qty, key: id + '-' + Number(size)}));
+    } catch {
+      return [];
+    }
+  }
+  let cart = readCart();
 
   function saveCart() { localStorage.setItem('sole_cart', JSON.stringify(cart)); }
 
@@ -488,6 +501,6 @@
   }
 
   // Make exposed for product page
-  window.SOLE = { addToCart, showToast, createProductCard, formatPrice, generateStars };
+  window.SOLE = { readCart, addToCart, showToast, createProductCard, formatPrice, generateStars };
 
 })();

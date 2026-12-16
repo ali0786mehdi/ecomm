@@ -1,12 +1,12 @@
-# SOLE — Premium Footwear E-Commerce Website
+# SOLE storefront demo
 
-> A minimalist, fully responsive e-commerce website for a premium Indian footwear brand. Built with vanilla HTML, CSS, and JavaScript — no frameworks, no dependencies beyond Font Awesome and Google Fonts.
+A browser-only footwear store built with HTML, CSS and JavaScript. The cart persists in local storage. The checkout preview keeps a sample summary in the current tab. Use fictional details only. There is no payment processor, order server or confirmation email.
 
 ---
 
 ## 🖥️ Live Preview
 
-Open `index.html` in any modern browser to run the site locally. No build step or server required.
+Run `python -m http.server 8000` from the repository root and open [the storefront](http://localhost:8000). Add two pairs of the same size, choose express delivery and check the quantity, total and address on the preview.
 
 ---
 
@@ -194,7 +194,7 @@ This project is for educational/portfolio purposes.
 
 ## 🗺️ Roadmap — What to Build Next
 
-The current site has a complete browsing and buying flow (Homepage → Product Detail → Cart → Checkout → Order Confirmation). Below are the remaining features needed to make this a fully production-ready e-commerce platform, organized by priority.
+These are possible extensions to the local storefront prototype.
 
 ---
 
