@@ -413,7 +413,7 @@
       e.preventDefault();
       const input = newsletterForm.querySelector('input[type="email"]');
       if (input && input.value) {
-        showToast('Thanks for subscribing! 🎉', 'success');
+        showToast('Demo only. No subscription was created.', 'success');
         input.value = '';
       }
     });
@@ -495,7 +495,7 @@
   if (contactForm) {
     contactForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      showToast('Message sent! We\'ll be in touch soon 🙌', 'success');
+      showToast('Demo only. No message was sent.', 'success');
       contactForm.reset();
     });
   }
