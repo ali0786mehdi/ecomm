@@ -89,7 +89,18 @@
   }
   let cart = readCart();
 
-  function saveCart() { localStorage.setItem('sole_cart', JSON.stringify(cart)); }
+  function saveCart() {
+    try {
+      localStorage.setItem('sole_cart', JSON.stringify(cart));
+      return true;
+    } catch {
+      // Checkout reads from storage. Never show a change that it cannot see.
+      cart = readCart();
+      renderCart();
+      showToast('Could not save the bag. Check browser storage and try again.', 'error');
+      return false;
+    }
+  }
 
   function addToCart(productId, size) {
     const product = PRODUCTS.find(p => p.id === productId);
@@ -102,7 +113,7 @@
     } else {
       cart.push({ key, id: productId, size, qty: 1 });
     }
-    saveCart();
+    if (!saveCart()) return;
     renderCart();
     openCart();
     showToast(`${product.name} added to bag ✓`, 'success');
@@ -110,8 +121,7 @@
 
   function removeFromCart(key) {
     cart = cart.filter(i => i.key !== key);
-    saveCart();
-    renderCart();
+    if (saveCart()) renderCart();
   }
 
   function updateQty(key, delta) {
@@ -119,7 +129,7 @@
     if (!item) return;
     item.qty += delta;
     if (item.qty <= 0) removeFromCart(key);
-    else { saveCart(); renderCart(); }
+    else if (saveCart()) renderCart();
   }
 
   function renderCart() {
